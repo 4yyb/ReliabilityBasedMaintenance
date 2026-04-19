@@ -1,0 +1,98 @@
+{
+  "author": "Production Reliability System",
+  "title": "predictiveMaintenance Database Schema",
+  "tables": [
+    {
+      "id": 1,
+      "name": "reliability_analysis",
+      "x": 50,
+      "y": 50,
+      "fields": [
+        {"name": "id", "type": "int(11)", "pk": true, "ai": true, "nn": true},
+        {"name": "created_at", "type": "timestamp", "default": "CURRENT_TIMESTAMP"},
+        {"name": "machine_name", "type": "varchar(255)", "nn": true},
+        {"name": "line", "type": "varchar(50)", "nn": true},
+        {"name": "area", "type": "varchar(100)"},
+        {"name": "best_distribution", "type": "varchar(50)"},
+        {"name": "weibull_beta", "type": "float"},
+        {"name": "weibull_eta", "type": "float"},
+        {"name": "normal_mean", "type": "float"},
+        {"name": "normal_sd", "type": "float"},
+        {"name": "lognormal_meanlog", "type": "float"},
+        {"name": "lognormal_sdlog", "type": "float"},
+        {"name": "exponential_rate", "type": "float"},
+        {"name": "mtbf_hours", "type": "float"},
+        {"name": "mttr_hours", "type": "float", "default": "0"},
+        {"name": "mttf_hours", "type": "float", "default": "0"},
+        {"name": "failure_threshold_hours", "type": "float"},
+        {"name": "current_running_hours", "type": "float"},
+        {"name": "remaining_life_hours", "type": "float"},
+        {"name": "last_failure_date", "type": "datetime"},
+        {"name": "status", "type": "varchar(50)", "default": "'Active'"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "daily_running_hours",
+      "x": 450,
+      "y": 50,
+      "fields": [
+        {"name": "id", "type": "int(11)", "pk": true, "ai": true, "nn": true},
+        {"name": "line", "type": "varchar(50)", "nn": true},
+        {"name": "date", "type": "date", "nn": true},
+        {"name": "running_minutes", "type": "float", "default": "0"},
+        {"name": "running_hours", "type": "float", "default": "0"},
+        {"name": "total_production", "type": "int(11)", "default": "0"}
+      ],
+      "indexes": [
+        {"name": "uk_line_date", "columns": ["line", "date"], "unique": true}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "shift_running_hours",
+      "x": 450,
+      "y": 300,
+      "fields": [
+        {"name": "id", "type": "int(11)", "pk": true, "ai": true, "nn": true},
+        {"name": "line", "type": "varchar(50)", "nn": true},
+        {"name": "date", "type": "date", "nn": true},
+        {"name": "shift", "type": "int(11)", "nn": true, "comment": "1=23:00-07:00, 2=07:00-15:00, 3=15:00-23:00"},
+        {"name": "running_minutes", "type": "float", "default": "0"},
+        {"name": "running_hours", "type": "float", "default": "0"}
+      ],
+      "indexes": [
+        {"name": "uk_line_date_shift", "columns": ["line", "date", "shift"], "unique": true}
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "name": "fk_daily_line",
+      "sourceTable": 2,
+      "sourceColumn": "line",
+      "targetTable": 1,
+      "targetColumn": "line",
+      "sourceCardinality": "many",
+      "targetCardinality": "one"
+    },
+    {
+      "name": "fk_shift_line",
+      "sourceTable": 3,
+      "sourceColumn": "line",
+      "targetTable": 1,
+      "targetColumn": "line",
+      "sourceCardinality": "many",
+      "targetCardinality": "one"
+    },
+    {
+      "name": "fk_shift_daily",
+      "sourceTable": 3,
+      "sourceColumn": "line",
+      "targetTable": 2,
+      "targetColumn": "line",
+      "sourceCardinality": "many",
+      "targetCardinality": "one"
+    }
+  ]
+}
