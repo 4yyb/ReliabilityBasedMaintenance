@@ -18,7 +18,7 @@ from utils.database import (
 #    - Digunakan di analysis.R untuk Monte Carlo TBF normalization
 #    - TIDAK digunakan untuk prediksi harian
 #
-# 2. DATA DATABASE (daily_running_hours) - HANYA untuk PREDIKSI
+# 2. DATA DATABASE (running_hours) - HANYA untuk PREDIKSI
 #    - Digunakan untuk Monte Carlo prediksi maintenance
 #    - Update real-time dari MQTT
 #    - Digunakan setiap hari untuk update prediksi
@@ -133,7 +133,7 @@ def simulate_gap_hours(line_name, start_date, end_date, num_simulations=100):
 # Fungsi ini digunakan setiap hari untuk update prediksi
 # =====================================================
 
-def run_monte_carlo_prediction_from_db(line_name, remaining_hours, reference_datetime=None, num_simulations=1000):
+def run_monte_carlo_prediction_from_db(line_name, remaining_hours, reference_datetime=None, num_simulations=10000):
     """
     Predict days until maintenance using Monte Carlo sampling from DATABASE.
     INI ADALAH FUNGSI PREDIKSI UTAMA - MENGGUNAKAN DATA DB, BUKAN EXCEL.
@@ -332,7 +332,7 @@ def get_maintenance_schedule_monte_carlo():
 # LEGACY FUNCTION (Untuk backward compatibility)
 # =====================================================
 
-def run_monte_carlo_simulation(line_name, remaining_hours, num_simulations=1000):
+def run_monte_carlo_simulation(line_name, remaining_hours, num_simulations=10000):
     """
     DEPRECATED: Use run_monte_carlo_prediction_from_db instead.
     This function is kept for backward compatibility but now uses DB data.

@@ -55,9 +55,7 @@ program_coba5/
 ├── assets/logo/                 # Logo perusahaan
 ├── plots/                       # Output plot dari R (generated)
 ├── temp_data/                   # Temporary Excel files
-├── database_schema.sql          # Schema database awal
-├── update_schema.sql            # Update schema v1
-├── update_schema_v2.sql         # Update schema v2
+├── docs/database_schema.dbml    # Schema database dua tabel
 ├── RunningHours.xlsx            # Data historis jam operasi (4 line)
 └── kerusakanTruckloader.xlsx    # Contoh data kerusakan
 ```
@@ -83,49 +81,39 @@ Menyimpan hasil analisis keandalan per mesin.
 | Kolom | Tipe | Deskripsi |
 |-------|------|-----------|
 | id | INT PK | Auto increment |
-| created_at | TIMESTAMP | Waktu analisis |
-| machine_name | VARCHAR(255) | Nama mesin (e.g., "Truckloader-01") |
+| machine_name | VARCHAR(150) | Nama mesin (e.g., "Truckloader-01") |
 | line | VARCHAR(50) | Line produksi ("Line A/B/C/D") |
-| area | VARCHAR(100) | Lokasi mesin |
+| area | VARCHAR(150) | Lokasi mesin |
 | best_distribution | VARCHAR(50) | Distribusi terbaik: weibull/normal/lognormal/exponential |
-| weibull_beta | FLOAT | Shape parameter (β) |
-| weibull_eta | FLOAT | Scale parameter (η) |
-| normal_mean, normal_sd | FLOAT | Parameter distribusi normal |
-| lognormal_meanlog, lognormal_sdlog | FLOAT | Parameter distribusi lognormal |
-| exponential_rate | FLOAT | Parameter distribusi exponential |
-| mtbf_hours | FLOAT | Mean Time Between Failures |
-| mttr_hours | FLOAT | Mean Time To Repair (default 0) |
-| mttf_hours | FLOAT | Mean Time To Failure (MTBF - MTTR) |
-| failure_threshold_hours | FLOAT | Waktu kritis saat R(t) = 30% |
-| current_running_hours | FLOAT | Jam operasi saat analisis |
-| remaining_life_hours | FLOAT | Sisa umur (RUL) |
+| weibull_beta | DOUBLE | Shape parameter beta |
+| weibull_eta | DOUBLE | Scale parameter eta |
+| normal_mean, normal_sd | DOUBLE | Parameter distribusi normal |
+| lognormal_meanlog, lognormal_sdlog | DOUBLE | Parameter distribusi lognormal |
+| exponential_rate | DOUBLE | Parameter distribusi exponential |
+| mtbf_hours | DOUBLE | Mean Time Between Failures |
+| mttr_hours | DOUBLE | Mean Time To Repair |
+| mttf_hours | DOUBLE | Mean Time To Failure (MTBF - MTTR) |
+| failure_threshold_hours | DOUBLE | Waktu kritis saat R(t) = 30% |
+| current_running_hours | DOUBLE | Jam operasi saat analisis |
+| remaining_life_hours | DOUBLE | Sisa umur (RUL) |
 | last_failure_date | DATETIME | Tanggal kerusakan terakhir |
-| status | VARCHAR(50) | "Active" atau "Archived" |
+| status | VARCHAR(30) | ACTIVE atau ARCHIVED |
+| created_at | DATETIME | Waktu analisis dibuat |
+| updated_at | DATETIME | Waktu update terakhir |
 
-#### Tabel 2: `daily_running_hours`
-Melacak jam operasi harian per line (dari MQTT).
-
-| Kolom | Tipe | Deskripsi |
-|-------|------|-----------|
-| id | INT PK | Auto increment |
-| line | VARCHAR(50) | Line produksi |
-| date | DATE | Tanggal |
-| running_minutes | FLOAT | Total menit operasi |
-| running_hours | FLOAT | Total jam (minutes/60) |
-| total_production | INT | Jumlah produksi |
-| UNIQUE KEY | (line, date) | Satu record per line per hari |
-
-#### Tabel 3: `shift_running_hours`
-Detail jam operasi per shift (3 shift/hari).
+#### Tabel 2: `running_hours`
+Melacak jam operasi per line, tanggal, dan shift. Grafik harian dihitung dari agregasi tabel ini.
 
 | Kolom | Tipe | Deskripsi |
 |-------|------|-----------|
 | id | INT PK | Auto increment |
 | line | VARCHAR(50) | Line produksi |
 | date | DATE | Tanggal |
-| shift | INT | 1=23:00-07:00, 2=07:00-15:00, 3=15:00-23:00 |
-| running_minutes | FLOAT | Menit operasi shift |
-| running_hours | FLOAT | Jam operasi shift |
+| shift | TINYINT | 1=07:00-14:59, 2=15:00-22:59, 3=23:00-06:59 |
+| running_minutes | DECIMAL(10,2) | Menit operasi shift |
+| running_hours | DECIMAL(10,4) | Jam operasi shift |
+| created_at | DATETIME | Waktu data dibuat |
+| updated_at | DATETIME | Waktu update terakhir |
 | UNIQUE KEY | (line, date, shift) | Satu record per shift |
 
 ---
@@ -208,7 +196,7 @@ Normal|1.23|0.03
 ### 3. monte_carlo.py - Prediction Engine
 **Strategi Data**:
 - Fase Analisis: Hanya Excel (RunningHours.xlsx)
-- Fase Prediksi: Hanya Database (daily_running_hours)
+- Fase Prediksi: Hanya Database (`running_hours`)
 
 **Fungsi Utama**:
 - `run_monte_carlo_prediction_from_db()`: 1000 simulasi untuk prediksi hari hingga maintenance

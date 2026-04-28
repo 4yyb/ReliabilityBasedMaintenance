@@ -1,0 +1,65 @@
+Project ReliabilityBasedMaintenance {
+  database_type: 'MySQL'
+  Note: 'Schema aplikasi RBM berisi hasil reliability analysis dan running hours dari MQTT/import Excel.'
+}
+
+Table reliability_analysis {
+  id int [pk, increment]
+
+  machine_name varchar(150) [not null]
+  line varchar(50) [not null]
+  area varchar(150)
+
+  best_distribution varchar(50)
+
+  weibull_beta double
+  weibull_eta double
+  normal_mean double
+  normal_sd double
+  lognormal_meanlog double
+  lognormal_sdlog double
+  exponential_rate double
+
+  mtbf_hours double
+  mttr_hours double
+  mttf_hours double
+  failure_threshold_hours double
+
+  current_running_hours double
+  remaining_life_hours double
+  last_failure_date datetime
+
+  status varchar(30) [default: 'ACTIVE']
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
+  updated_at datetime [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (machine_name, line) [name: 'idx_analysis_machine_line']
+    created_at [name: 'idx_analysis_created']
+    line [name: 'idx_analysis_line']
+  }
+
+  Note: 'Menyimpan hasil analisis reliability: distribusi terbaik, parameter statistik, MTBF/MTTR/MTTF, threshold, dan snapshot running hours.'
+}
+
+Table running_hours {
+  id int [pk, increment]
+
+  line varchar(50) [not null]
+  date date [not null]
+  shift tinyint [not null, note: '1=07:00-14:59, 2=15:00-22:59, 3=23:00-06:59']
+
+  running_minutes decimal(10,2) [default: 0]
+  running_hours decimal(10,4) [default: 0]
+
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
+  updated_at datetime [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (line, date, shift) [unique, name: 'uq_running_line_date_shift']
+    date [name: 'idx_running_date']
+    (line, date) [name: 'idx_running_line_date']
+  }
+
+  Note: 'Menyimpan running hours per line, tanggal, dan shift. Data masuk dari MQTT atau import RunningHours.xlsx.'
+}

@@ -32,7 +32,7 @@ def _fetch_shift_data(start_date, end_date):
             line,
             COALESCE(running_hours, 0) AS running_hours,
             COALESCE(running_minutes, 0) AS running_minutes
-        FROM shift_running_hours
+        FROM running_hours
         WHERE date BETWEEN %s AND %s
           AND shift IN (1, 2, 3)
         ORDER BY date ASC, shift ASC, line ASC

@@ -68,7 +68,7 @@ Penelitian ini berfokus pada **Analisis Keandalan (Reliability Analysis)** mesin
 │  Untuk setiap interval antar kerusakan:                     │
 │  ┌──────────────────────────────────────────────────────┐  │
 │  │ IF data running hours tersedia untuk periode tsb:    │  │
-│  │    TBF = Σ(daily_running_hours) dalam periode        │  │
+│  │    TBF = Σ(running_hours) dalam periode        │  │
 │  │ ELSE:                                                │  │
 │  │    Simulasi Monte Carlo (n=500):                     │  │
 │  │    - Sampling dari pool data running hours historis  │  │

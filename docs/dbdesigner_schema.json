@@ -4,330 +4,65 @@
   "tables": [
     {
       "name": "reliability_analysis",
-      "description": "Stores reliability analysis results for each machine",
+      "description": "Menyimpan hasil analisis reliability: distribusi terbaik, parameter statistik, MTBF/MTTR/MTTF, threshold, dan snapshot running hours.",
       "columns": [
-        {
-          "name": "id",
-          "type": "INT",
-          "primaryKey": true,
-          "autoIncrement": true,
-          "nullable": false,
-          "comment": "Unique record identifier"
-        },
-        {
-          "name": "created_at",
-          "type": "TIMESTAMP",
-          "default": "CURRENT_TIMESTAMP",
-          "nullable": false,
-          "comment": "Analysis creation timestamp"
-        },
-        {
-          "name": "machine_name",
-          "type": "VARCHAR(255)",
-          "nullable": false,
-          "comment": "Machine identifier name"
-        },
-        {
-          "name": "line",
-          "type": "VARCHAR(50)",
-          "nullable": false,
-          "comment": "Production line (Line A, B, C, D)"
-        },
-        {
-          "name": "area",
-          "type": "VARCHAR(100)",
-          "nullable": true,
-          "comment": "Machine location/area"
-        },
-        {
-          "name": "best_distribution",
-          "type": "VARCHAR(50)",
-          "nullable": true,
-          "comment": "Best-fit distribution: weibull|exponential|normal|lognormal"
-        },
-        {
-          "name": "weibull_beta",
-          "type": "FLOAT",
-          "nullable": true,
-          "comment": "Weibull shape parameter (β)"
-        },
-        {
-          "name": "weibull_eta",
-          "type": "FLOAT",
-          "nullable": true,
-          "comment": "Weibull scale parameter (η)"
-        },
-        {
-          "name": "normal_mean",
-          "type": "FLOAT",
-          "nullable": true,
-          "comment": "Normal distribution mean (μ)"
-        },
-        {
-          "name": "normal_sd",
-          "type": "FLOAT",
-          "nullable": true,
-          "comment": "Normal distribution std dev (σ)"
-        },
-        {
-          "name": "lognormal_meanlog",
-          "type": "FLOAT",
-          "nullable": true,
-          "comment": "Lognormal mean of log values"
-        },
-        {
-          "name": "lognormal_sdlog",
-          "type": "FLOAT",
-          "nullable": true,
-          "comment": "Lognormal std dev of log values"
-        },
-        {
-          "name": "exponential_rate",
-          "type": "FLOAT",
-          "nullable": true,
-          "comment": "Exponential rate parameter (λ)"
-        },
-        {
-          "name": "mtbf_hours",
-          "type": "FLOAT",
-          "nullable": true,
-          "comment": "Mean Time Between Failures"
-        },
-        {
-          "name": "mttr_hours",
-          "type": "FLOAT",
-          "default": "0",
-          "nullable": true,
-          "comment": "Mean Time To Repair"
-        },
-        {
-          "name": "mttf_hours",
-          "type": "FLOAT",
-          "default": "0",
-          "nullable": true,
-          "comment": "Mean Time To Failure (MTBF - MTTR)"
-        },
-        {
-          "name": "failure_threshold_hours",
-          "type": "FLOAT",
-          "nullable": true,
-          "comment": "Critical time when R(t) = 30%"
-        },
-        {
-          "name": "current_running_hours",
-          "type": "FLOAT",
-          "nullable": true,
-          "comment": "Running hours at analysis time"
-        },
-        {
-          "name": "remaining_life_hours",
-          "type": "FLOAT",
-          "nullable": true,
-          "comment": "RUL: Remaining Useful Life"
-        },
-        {
-          "name": "last_failure_date",
-          "type": "DATETIME",
-          "nullable": true,
-          "comment": "Last recorded failure date from Excel"
-        },
-        {
-          "name": "status",
-          "type": "VARCHAR(50)",
-          "default": "Active",
-          "nullable": true,
-          "comment": "Record status: Active|Archived"
-        }
+        {"name": "id", "type": "INT", "primaryKey": true, "autoIncrement": true, "nullable": false, "comment": "Unique record identifier"},
+        {"name": "machine_name", "type": "VARCHAR(150)", "nullable": false, "comment": "Nama mesin"},
+        {"name": "line", "type": "VARCHAR(50)", "nullable": false, "comment": "Production line"},
+        {"name": "area", "type": "VARCHAR(150)", "nullable": true, "comment": "Area atau lokasi mesin"},
+        {"name": "best_distribution", "type": "VARCHAR(50)", "nullable": true, "comment": "Best-fit distribution"},
+        {"name": "weibull_beta", "type": "DOUBLE", "nullable": true, "comment": "Weibull shape parameter"},
+        {"name": "weibull_eta", "type": "DOUBLE", "nullable": true, "comment": "Weibull scale parameter"},
+        {"name": "normal_mean", "type": "DOUBLE", "nullable": true, "comment": "Normal distribution mean"},
+        {"name": "normal_sd", "type": "DOUBLE", "nullable": true, "comment": "Normal distribution standard deviation"},
+        {"name": "lognormal_meanlog", "type": "DOUBLE", "nullable": true, "comment": "Lognormal meanlog"},
+        {"name": "lognormal_sdlog", "type": "DOUBLE", "nullable": true, "comment": "Lognormal sdlog"},
+        {"name": "exponential_rate", "type": "DOUBLE", "nullable": true, "comment": "Exponential rate"},
+        {"name": "mtbf_hours", "type": "DOUBLE", "nullable": true, "comment": "Mean Time Between Failures"},
+        {"name": "mttr_hours", "type": "DOUBLE", "nullable": true, "comment": "Mean Time To Repair"},
+        {"name": "mttf_hours", "type": "DOUBLE", "nullable": true, "comment": "Mean Time To Failure"},
+        {"name": "failure_threshold_hours", "type": "DOUBLE", "nullable": true, "comment": "Critical time threshold"},
+        {"name": "current_running_hours", "type": "DOUBLE", "nullable": true, "comment": "Running hours snapshot saat analisis dibuat"},
+        {"name": "remaining_life_hours", "type": "DOUBLE", "nullable": true, "comment": "Remaining useful life"},
+        {"name": "last_failure_date", "type": "DATETIME", "nullable": true, "comment": "Tanggal kerusakan terakhir"},
+        {"name": "status", "type": "VARCHAR(30)", "default": "ACTIVE", "nullable": true, "comment": "Record status"},
+        {"name": "created_at", "type": "DATETIME", "default": "CURRENT_TIMESTAMP", "nullable": false, "comment": "Analysis creation timestamp"},
+        {"name": "updated_at", "type": "DATETIME", "default": "CURRENT_TIMESTAMP", "nullable": false, "comment": "Last update timestamp"}
       ],
       "indexes": [
-        {
-          "name": "idx_machine_line",
-          "columns": ["machine_name", "line"]
-        },
-        {
-          "name": "idx_line",
-          "columns": ["line"]
-        },
-        {
-          "name": "idx_status",
-          "columns": ["status"]
-        },
-        {
-          "name": "idx_created",
-          "columns": ["created_at"]
-        }
+        {"name": "idx_analysis_machine_line", "columns": ["machine_name", "line"]},
+        {"name": "idx_analysis_created", "columns": ["created_at"]},
+        {"name": "idx_analysis_line", "columns": ["line"]}
       ]
     },
     {
-      "name": "daily_running_hours",
-      "description": "Tracks cumulative daily operating hours per production line",
+      "name": "running_hours",
+      "description": "Menyimpan running hours per line, tanggal, dan shift. Data masuk dari MQTT atau import RunningHours.xlsx.",
       "columns": [
-        {
-          "name": "id",
-          "type": "INT",
-          "primaryKey": true,
-          "autoIncrement": true,
-          "nullable": false,
-          "comment": "Unique record identifier"
-        },
-        {
-          "name": "line",
-          "type": "VARCHAR(50)",
-          "nullable": false,
-          "comment": "Production line (Line A, B, C, D)"
-        },
-        {
-          "name": "date",
-          "type": "DATE",
-          "nullable": false,
-          "comment": "Date of record"
-        },
-        {
-          "name": "running_minutes",
-          "type": "FLOAT",
-          "default": "0",
-          "nullable": true,
-          "comment": "Total running minutes for the day"
-        },
-        {
-          "name": "running_hours",
-          "type": "FLOAT",
-          "default": "0",
-          "nullable": true,
-          "comment": "Total running hours (running_minutes / 60)"
-        },
-        {
-          "name": "total_production",
-          "type": "INT",
-          "default": "0",
-          "nullable": true,
-          "comment": "Total production count for the day"
-        }
+        {"name": "id", "type": "INT", "primaryKey": true, "autoIncrement": true, "nullable": false, "comment": "Unique record identifier"},
+        {"name": "line", "type": "VARCHAR(50)", "nullable": false, "comment": "Production line"},
+        {"name": "date", "type": "DATE", "nullable": false, "comment": "Tanggal pencatatan"},
+        {"name": "shift", "type": "TINYINT", "nullable": false, "comment": "1=07:00-14:59, 2=15:00-22:59, 3=23:00-06:59"},
+        {"name": "running_minutes", "type": "DECIMAL(10,2)", "default": "0", "nullable": true, "comment": "Menit operasi per shift"},
+        {"name": "running_hours", "type": "DECIMAL(10,4)", "default": "0", "nullable": true, "comment": "Jam operasi per shift"},
+        {"name": "created_at", "type": "DATETIME", "default": "CURRENT_TIMESTAMP", "nullable": false, "comment": "Record creation timestamp"},
+        {"name": "updated_at", "type": "DATETIME", "default": "CURRENT_TIMESTAMP", "nullable": false, "comment": "Last update timestamp"}
       ],
       "indexes": [
-        {
-          "name": "uk_line_date",
-          "columns": ["line", "date"],
-          "unique": true
-        },
-        {
-          "name": "idx_line",
-          "columns": ["line"]
-        },
-        {
-          "name": "idx_date",
-          "columns": ["date"]
-        }
-      ]
-    },
-    {
-      "name": "shift_running_hours",
-      "description": "Tracks operating hours per shift (3 shifts per day)",
-      "columns": [
-        {
-          "name": "id",
-          "type": "INT",
-          "primaryKey": true,
-          "autoIncrement": true,
-          "nullable": false,
-          "comment": "Unique record identifier"
-        },
-        {
-          "name": "line",
-          "type": "VARCHAR(50)",
-          "nullable": false,
-          "comment": "Production line (Line A, B, C, D)"
-        },
-        {
-          "name": "date",
-          "type": "DATE",
-          "nullable": false,
-          "comment": "Date of record"
-        },
-        {
-          "name": "shift",
-          "type": "INT",
-          "nullable": false,
-          "comment": "Shift number: 1=23:00-07:00, 2=07:00-15:00, 3=15:00-23:00"
-        },
-        {
-          "name": "running_minutes",
-          "type": "FLOAT",
-          "default": "0",
-          "nullable": true,
-          "comment": "Running minutes for this shift"
-        },
-        {
-          "name": "running_hours",
-          "type": "FLOAT",
-          "default": "0",
-          "nullable": true,
-          "comment": "Running hours (running_minutes / 60)"
-        }
-      ],
-      "indexes": [
-        {
-          "name": "uk_line_date_shift",
-          "columns": ["line", "date", "shift"],
-          "unique": true
-        },
-        {
-          "name": "idx_line",
-          "columns": ["line"]
-        },
-        {
-          "name": "idx_date",
-          "columns": ["date"]
-        },
-        {
-          "name": "idx_shift",
-          "columns": ["shift"]
-        }
+        {"name": "uq_running_line_date_shift", "columns": ["line", "date", "shift"], "unique": true},
+        {"name": "idx_running_date", "columns": ["date"]},
+        {"name": "idx_running_line_date", "columns": ["line", "date"]}
       ]
     }
   ],
   "relationships": [
     {
-      "name": "rel_analysis_daily",
-      "description": "reliability_analysis.line references daily_running_hours.line (application-level relationship)",
-      "from": {
-        "table": "reliability_analysis",
-        "column": "line"
-      },
-      "to": {
-        "table": "daily_running_hours",
-        "column": "line"
-      },
+      "name": "rel_analysis_running_hours",
+      "description": "reliability_analysis.line references running_hours.line at application level",
+      "from": {"table": "reliability_analysis", "column": "line"},
+      "to": {"table": "running_hours", "column": "line"},
       "type": "one-to-many",
-      "note": "One analysis can have many daily running hour records"
-    },
-    {
-      "name": "rel_analysis_shift",
-      "description": "reliability_analysis.line references shift_running_hours.line (application-level relationship)",
-      "from": {
-        "table": "reliability_analysis",
-        "column": "line"
-      },
-      "to": {
-        "table": "shift_running_hours",
-        "column": "line"
-      },
-      "type": "one-to-many",
-      "note": "One analysis can have many shift running hour records"
-    },
-    {
-      "name": "rel_daily_shift",
-      "description": "daily_running_hours aggregates from shift_running_hours",
-      "from": {
-        "table": "shift_running_hours",
-        "column": "line"
-      },
-      "to": {
-        "table": "daily_running_hours",
-        "column": "line"
-      },
-      "type": "many-to-one",
-      "note": "Multiple shifts (3) aggregate into one daily record"
+      "note": "One line analysis can have many running hour records"
     }
   ]
 }

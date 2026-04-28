@@ -174,8 +174,8 @@ flowchart TB
     subgraph DB_UPDATE["💾 DATABASE UPDATE"]
         DETECTED --> MINUTE_CHECK{Logged This<br/>Minute?}
         MINUTE_CHECK -->|Yes| SKIP[Skip - Deduplicate]
-        MINUTE_CHECK -->|No| UPDATE_SHIFT[(UPDATE<br/>shift_running_hours<br/>+1 minute)]
-        UPDATE_SHIFT --> UPDATE_DAILY[(UPDATE<br/>daily_running_hours<br/>+1 minute)]
+        MINUTE_CHECK -->|No| UPDATE_SHIFT[(UPDATE<br/>running_hours<br/>+1 minute)]
+        UPDATE_SHIFT --> UPDATE_DAILY[(UPDATE<br/>running_hours<br/>+1 minute)]
         UPDATE_DAILY --> LISTEN
         SKIP --> LISTEN
     end
@@ -202,7 +202,7 @@ flowchart TB
     subgraph CALC_STATE["📈 CALCULATE CURRENT STATE"]
         LOOP_START -->|Next Machine| GET_ANALYSIS[/Read: Distribution,<br/>Parameters, Threshold/]
         GET_ANALYSIS --> GET_FAILURE[/Read: last_failure_date/]
-        GET_FAILURE --> CALC_DB_HRS[(SELECT SUM running_hours<br/>FROM daily_running_hours<br/>WHERE date >= failure_date)]
+        GET_FAILURE --> CALC_DB_HRS[(SELECT SUM running_hours<br/>FROM running_hours<br/>WHERE date >= failure_date)]
         CALC_DB_HRS --> GAP_CHECK{Gap Between<br/>Failure & First<br/>DB Record?}
         GAP_CHECK -->|Yes| ESTIMATE[Estimate Gap:<br/>avg_daily × days]
         GAP_CHECK -->|No| NO_GAP{{gap_hours = 0}}
@@ -218,7 +218,7 @@ flowchart TB
     end
 
     subgraph MONTE_CARLO["🎲 MONTE CARLO SIMULATION"]
-        MC_START --> GET_POOL[(SELECT running_hours<br/>FROM daily_running_hours<br/>LIMIT 30+)]
+        MC_START --> GET_POOL[(SELECT running_hours<br/>FROM running_hours<br/>LIMIT 30+)]
         GET_POOL --> POOL_SIZE{Pool >= 30<br/>records?}
         POOL_SIZE -->|No| FALLBACK{{Use default<br/>8 hrs/day}}
         POOL_SIZE -->|Yes| USE_POOL{{Use actual pool}}
@@ -451,8 +451,8 @@ flowchart TB
         EXEC_W --> COMMIT[conn.commit]
 
         OP_TYPE -->|Update Daily| DAILY[update_daily_db]
-        DAILY --> SHIFT_UPD[(UPDATE<br/>shift_running_hours<br/>+1 minute)]
-        SHIFT_UPD --> DAY_UPD[(UPDATE<br/>daily_running_hours<br/>+1 minute)]
+        DAILY --> SHIFT_UPD[(UPDATE<br/>running_hours<br/>+1 minute)]
+        SHIFT_UPD --> DAY_UPD[(UPDATE<br/>running_hours<br/>+1 minute)]
         DAY_UPD --> CALC_HRS[running_hours =<br/>minutes / 60]
     end
 
@@ -514,8 +514,8 @@ flowchart TB
     subgraph DATA["💾 DATA LAYER"]
         MYSQL[("MySQL<br/>predictiveMaintenance")]
         T1[["reliability_analysis"]]
-        T2[["daily_running_hours"]]
-        T3[["shift_running_hours"]]
+        T2[["running_hours"]]
+        T3[["running_hours"]]
     end
 
     %% External connections

@@ -34,8 +34,7 @@ utils/
 
 ### DATABASE TABLES
 1. `reliability_analysis` - Hasil analisis per mesin (distribusi, MTBF, MTTR, threshold)
-2. `daily_running_hours` - Jam operasi harian per line (dari MQTT)
-3. `shift_running_hours` - Jam operasi per shift (3 shift/hari)
+2. `running_hours` - Jam operasi per line, tanggal, dan shift (dari MQTT/import Excel)
 
 ### ALUR SISTEM
 1. **Analisis**: Upload Excel kerusakan → R script → Fit distribusi → Simpan ke DB
@@ -65,9 +64,9 @@ utils/
 - Prediksi: Hanya Database (real-time)
 
 ### SHIFT SCHEDULE
-- Shift 1: 23:00-07:00 (Malam)
-- Shift 2: 07:00-15:00 (Pagi)
-- Shift 3: 15:00-23:00 (Siang)
+- Shift 1: 07:00-14:59
+- Shift 2: 15:00-22:59
+- Shift 3: 23:00-06:59
 ```
 
 ---

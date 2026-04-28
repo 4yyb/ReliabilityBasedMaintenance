@@ -9,87 +9,62 @@
       "y": 50,
       "fields": [
         {"name": "id", "type": "int(11)", "pk": true, "ai": true, "nn": true},
-        {"name": "created_at", "type": "timestamp", "default": "CURRENT_TIMESTAMP"},
-        {"name": "machine_name", "type": "varchar(255)", "nn": true},
+        {"name": "machine_name", "type": "varchar(150)", "nn": true},
         {"name": "line", "type": "varchar(50)", "nn": true},
-        {"name": "area", "type": "varchar(100)"},
+        {"name": "area", "type": "varchar(150)"},
         {"name": "best_distribution", "type": "varchar(50)"},
-        {"name": "weibull_beta", "type": "float"},
-        {"name": "weibull_eta", "type": "float"},
-        {"name": "normal_mean", "type": "float"},
-        {"name": "normal_sd", "type": "float"},
-        {"name": "lognormal_meanlog", "type": "float"},
-        {"name": "lognormal_sdlog", "type": "float"},
-        {"name": "exponential_rate", "type": "float"},
-        {"name": "mtbf_hours", "type": "float"},
-        {"name": "mttr_hours", "type": "float", "default": "0"},
-        {"name": "mttf_hours", "type": "float", "default": "0"},
-        {"name": "failure_threshold_hours", "type": "float"},
-        {"name": "current_running_hours", "type": "float"},
-        {"name": "remaining_life_hours", "type": "float"},
+        {"name": "weibull_beta", "type": "double"},
+        {"name": "weibull_eta", "type": "double"},
+        {"name": "normal_mean", "type": "double"},
+        {"name": "normal_sd", "type": "double"},
+        {"name": "lognormal_meanlog", "type": "double"},
+        {"name": "lognormal_sdlog", "type": "double"},
+        {"name": "exponential_rate", "type": "double"},
+        {"name": "mtbf_hours", "type": "double"},
+        {"name": "mttr_hours", "type": "double"},
+        {"name": "mttf_hours", "type": "double"},
+        {"name": "failure_threshold_hours", "type": "double"},
+        {"name": "current_running_hours", "type": "double"},
+        {"name": "remaining_life_hours", "type": "double"},
         {"name": "last_failure_date", "type": "datetime"},
-        {"name": "status", "type": "varchar(50)", "default": "'Active'"}
+        {"name": "status", "type": "varchar(30)", "default": "'ACTIVE'"},
+        {"name": "created_at", "type": "datetime", "default": "CURRENT_TIMESTAMP"},
+        {"name": "updated_at", "type": "datetime", "default": "CURRENT_TIMESTAMP"}
+      ],
+      "indexes": [
+        {"name": "idx_analysis_machine_line", "columns": ["machine_name", "line"]},
+        {"name": "idx_analysis_created", "columns": ["created_at"]},
+        {"name": "idx_analysis_line", "columns": ["line"]}
       ]
     },
     {
       "id": 2,
-      "name": "daily_running_hours",
-      "x": 450,
+      "name": "running_hours",
+      "x": 520,
       "y": 50,
       "fields": [
         {"name": "id", "type": "int(11)", "pk": true, "ai": true, "nn": true},
         {"name": "line", "type": "varchar(50)", "nn": true},
         {"name": "date", "type": "date", "nn": true},
-        {"name": "running_minutes", "type": "float", "default": "0"},
-        {"name": "running_hours", "type": "float", "default": "0"},
-        {"name": "total_production", "type": "int(11)", "default": "0"}
+        {"name": "shift", "type": "tinyint", "nn": true, "comment": "1=07:00-14:59, 2=15:00-22:59, 3=23:00-06:59"},
+        {"name": "running_minutes", "type": "decimal(10,2)", "default": "0"},
+        {"name": "running_hours", "type": "decimal(10,4)", "default": "0"},
+        {"name": "created_at", "type": "datetime", "default": "CURRENT_TIMESTAMP"},
+        {"name": "updated_at", "type": "datetime", "default": "CURRENT_TIMESTAMP"}
       ],
       "indexes": [
-        {"name": "uk_line_date", "columns": ["line", "date"], "unique": true}
-      ]
-    },
-    {
-      "id": 3,
-      "name": "shift_running_hours",
-      "x": 450,
-      "y": 300,
-      "fields": [
-        {"name": "id", "type": "int(11)", "pk": true, "ai": true, "nn": true},
-        {"name": "line", "type": "varchar(50)", "nn": true},
-        {"name": "date", "type": "date", "nn": true},
-        {"name": "shift", "type": "int(11)", "nn": true, "comment": "1=23:00-07:00, 2=07:00-15:00, 3=15:00-23:00"},
-        {"name": "running_minutes", "type": "float", "default": "0"},
-        {"name": "running_hours", "type": "float", "default": "0"}
-      ],
-      "indexes": [
-        {"name": "uk_line_date_shift", "columns": ["line", "date", "shift"], "unique": true}
+        {"name": "uq_running_line_date_shift", "columns": ["line", "date", "shift"], "unique": true},
+        {"name": "idx_running_date", "columns": ["date"]},
+        {"name": "idx_running_line_date", "columns": ["line", "date"]}
       ]
     }
   ],
   "relations": [
     {
-      "name": "fk_daily_line",
+      "name": "rel_analysis_running_hours",
       "sourceTable": 2,
       "sourceColumn": "line",
       "targetTable": 1,
-      "targetColumn": "line",
-      "sourceCardinality": "many",
-      "targetCardinality": "one"
-    },
-    {
-      "name": "fk_shift_line",
-      "sourceTable": 3,
-      "sourceColumn": "line",
-      "targetTable": 1,
-      "targetColumn": "line",
-      "sourceCardinality": "many",
-      "targetCardinality": "one"
-    },
-    {
-      "name": "fk_shift_daily",
-      "sourceTable": 3,
-      "sourceColumn": "line",
-      "targetTable": 2,
       "targetColumn": "line",
       "sourceCardinality": "many",
       "targetCardinality": "one"
